@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS470 Academic Project – Unofficial Haraj Redesign</title>
+<style>
+:root{--g:#0B6E4F;--gl:#E3F2EC;--a:#F2A900;--tx:#1A1F1D;--mu:#5B6660;--bg:#F5F7F6;--card:#fff;--ln:#D9DFDC;--rd:#C62828;--wn:#FFF8E6;--wt:#7A4F00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g:#4FC79A;--gl:#17352B;--tx:#EAF1EE;--mu:#A5B2AC;--bg:#111816;--card:#1A2320;--ln:#33423C;--wn:#33290F;--wt:#F2C56B}}
+:root[data-theme="dark"]{--g:#4FC79A;--gl:#17352B;--tx:#EAF1EE;--mu:#A5B2AC;--bg:#111816;--card:#1A2320;--ln:#33423C;--wn:#33290F;--wt:#F2C56B}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--ln);display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:22px;color:var(--g);cursor:pointer;background:none;border:0}
+.logo b{background:var(--g);color:#fff;border-radius:10px;width:34px;height:34px;display:grid;place-items:center}
+.search{flex:1;min-width:220px;display:flex;border:1px solid var(--ln);border-radius:24px;overflow:hidden;background:var(--card)}
+.search select,.search input{border:0;background:transparent;padding:10px 12px;outline:0}
+.search input{flex:1;min-width:80px}
+.search button{background:var(--g);color:#fff;border:0;padding:0 18px;cursor:pointer}
+.btn{border:2px solid var(--g);background:var(--card);color:var(--g);border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.btn.p{background:var(--g);color:#fff}.btn.a{background:var(--a);border-color:var(--a);color:#1A1F1D;border-radius:24px}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.cats{display:flex;gap:14px;overflow-x:auto;padding:4px 0 10px}
+.cat{flex:0 0 auto;width:84px;text-align:center;background:none;border:0;cursor:pointer;font-weight:600;font-size:14px}
+.cat i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--gl);margin:0 auto 6px;font-style:normal;font-size:26px}
+.cat.on i{background:var(--g)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{border:1px solid var(--ln);background:var(--card);border-radius:20px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:40px}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;overflow:hidden;position:relative;cursor:pointer;text-align:left;padding:0}
+.card .im{height:130px;background:var(--gl);display:grid;place-items:center;font-size:56px}
+.card .bd{padding:12px 14px}
+.price{color:var(--g);font-weight:800;font-size:22px}
+.meta{color:var(--mu);font-size:14px}
+.ver{position:absolute;top:10px;left:10px;background:var(--g);color:#fff;border-radius:14px;padding:3px 10px;font-size:12px;font-weight:700}
+.fav{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:20px}
+.crumb{color:var(--mu);font-size:14px;margin-bottom:10px}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:800px){.two{grid-template-columns:1fr}.lay{grid-template-columns:1fr !important}}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
+.gal{height:300px;background:var(--gl);border-radius:14px;display:grid;place-items:center;font-size:110px}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.spec small{color:var(--mu);display:block}
+.safe{background:var(--wn);border:1px solid var(--a);color:var(--tx)}.safe h4{margin:0 0 6px;color:var(--wt)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
+.steps{display:flex;justify-content:center;gap:0;margin:6px 0 16px;flex-wrap:wrap}
+.st{display:flex;align-items:center;gap:8px;color:var(--mu);font-weight:600;padding:4px 14px}
+.st span{width:32px;height:32px;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center}
+.st.on{color:var(--tx)}.st.on span,.st.done span{background:var(--g);border-color:var(--g);color:#fff}
+label{font-weight:700;display:block;margin:12px 0 4px}
+.in{width:100%;border:2px solid var(--ln);border-radius:10px;padding:11px 12px;background:var(--card)}
+.in.ok{border-color:var(--g)}.in.bad{border-color:var(--rd)}
+.hint{font-size:13px;color:var(--mu);min-height:18px}.err{color:var(--rd);font-weight:600}
+.lay{display:grid;grid-template-columns:260px 1fr;gap:16px}
+.bar{height:12px;background:var(--ln);border-radius:8px;overflow:hidden}.bar div{height:100%;background:var(--g);transition:width .3s}
+.row2{display:flex;gap:14px;padding:12px;align-items:center;margin-bottom:12px;cursor:pointer;background:var(--card);border:1px solid var(--ln);border-radius:14px;width:100%;text-align:left}
+.row2 .im{width:120px;height:84px;border-radius:10px;background:var(--gl);display:grid;place-items:center;font-size:40px;flex:0 0 auto}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:20;max-width:90%;display:none}
+.empty{text-align:center;padding:40px;color:var(--mu)}
+.tag{display:inline-block;background:var(--gl);color:var(--g);border-radius:14px;padding:4px 10px;font-weight:700;font-size:14px;margin:0 6px 6px 0}
+.note{font-size:13px;color:var(--mu);text-align:center;padding:14px}
+</style>
+</head>
+<body>
+<div role="note" style="padding:10px 16px;text-align:center;background:var(--wn);color:var(--wt);border-bottom:1px solid var(--ln);font-size:14px;font-weight:600">CS470 Academic Project – Unofficial Haraj Redesign Prototype. Not affiliated with Haraj. Sample data only; do not enter personal information.</div>
+<header>
+  <button class="logo" onclick="go('home')" aria-label="Haraj home"><b>H</b>Haraj</button>
+  <form class="search" role="search" onsubmit="event.preventDefault();doSearch()">
+    <select id="city" aria-label="City"><option value="">All cities</option><option>Riyadh</option><option>Jeddah</option><option>Dammam</option><option>Makkah</option></select>
+    <input id="q" placeholder="Search cars, phones, apartments…" aria-label="Search">
+    <button aria-label="Search">Search</button>
+  </form>
+  <button class="btn a" onclick="startPost()">+ Post Ad</button>
+  <button class="btn" onclick="toast('Demo only: no real login or personal information required')">Log in</button>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="note">Interactive prototype for CS470 – Haraj redesign. Sample data only; no real transactions.</p>
+<script>
+var L=[
+{id:1,t:'Toyota Camry 2019 – GLE',p:52000,c:'Riyadh',cat:'Cars',e:'🚗',v:1,m:'62,000 km · Automatic',age:'5 min ago',cond:'Used'},
+{id:2,t:'iPhone 14 Pro 256GB',p:3400,c:'Jeddah',cat:'Phones',e:'📱',v:1,m:'Like new · Warranty',age:'12 min ago',cond:'Used'},
+{id:3,t:'Villa, 4 bedrooms',p:1250000,c:'Riyadh',cat:'Real estate',e:'🏠',v:0,m:'320 m² · North Riyadh',age:'30 min ago',cond:'New'},
+{id:4,t:'MacBook Air M2',p:2100,c:'Dammam',cat:'Computers',e:'💻',v:1,m:'Used 6 months',age:'1 hour ago',cond:'Used'},
+{id:5,t:'Honda Accord 2016',p:18500,c:'Makkah',cat:'Cars',e:'🚙',v:0,m:'98,000 km · Automatic',age:'2 hours ago',cond:'Used'},
+{id:6,t:'Corner sofa, 5 seats',p:800,c:'Riyadh',cat:'Furniture',e:'🛋️',v:0,m:'Good condition',age:'3 hours ago',cond:'Used'},
+{id:7,t:'Toyota Camry 2017 – SE',p:46500,c:'Riyadh',cat:'Cars',e:'🚗',v:1,m:'88,000 km · Automatic',age:'4 hours ago',cond:'Used'},
+{id:8,t:'Samsung Galaxy S23',p:2300,c:'Riyadh',cat:'Phones',e:'📱',v:0,m:'Used 1 year',age:'Yesterday',cond:'Used'}];
+var CATS=[['All','🔎'],['Cars','🚗'],['Phones','📱'],['Real estate','🏠'],['Computers','💻'],['Furniture','🛋️']];
+var S={cat:'All',chips:{},favs:{},q:'',min:'',max:'',cities:{},cond:'',vo:false,sort:'new',post:{step:1,d:{cat:'',title:'',price:'',year:'',desc:'',km:'',photos:0}}};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none'},2600)}
+function fmt(n){return Number(n).toLocaleString('en-US')+' SAR'}
+function card(x,list){
+  var f=S.favs[x.id];
+  if(list)return '<button class="row2" onclick="openL('+x.id+')"><div class="im">'+x.e+'</div><div style="flex:1"><div class="price">'+fmt(x.p)+'</div><b>'+esc(x.t)+'</b><div class="meta">'+esc(x.m)+'</div><div class="meta">📍 '+x.c+' · '+x.age+(x.v?' · <b style="color:var(--g)">✓ Verified</b>':'')+'</div></div><span class="fav" style="position:static" role="button" aria-label="Save" onclick="event.stopPropagation();fav('+x.id+')">'+(f?'❤️':'🤍')+'</span></button>';
+  return '<div class="card" tabindex="0" onclick="openL('+x.id+')" onkeydown="if(event.key===\'Enter\')openL('+x.id+')"><div class="im">'+x.e+'</div>'+(x.v?'<span class="ver">✓ Verified</span>':'')+'<button class="fav" aria-label="Save listing" onclick="event.stopPropagation();fav('+x.id+')">'+(f?'❤️':'🤍')+'</button><div class="bd"><div class="price">'+fmt(x.p)+'</div><b>'+esc(x.t)+'</b><div class="meta">'+esc(x.m)+'</div><div class="meta">📍 '+x.c+' · '+x.age+'</div></div></div>';
+}
+function fav(id){S.favs[id]=!S.favs[id];toast(S.favs[id]?'Saved to your favourites':'Removed from favourites');render()}
+function go(v){S.view=v;render();window.scrollTo(0,0)}
+function openL(id){S.cur=id;go('detail')}
+function startPost(){S.post={step:1,d:{cat:'',title:'',price:'',year:'',desc:'',km:'',photos:0}};go('post')}
+function doSearch(){S.q=$('q').value.trim();S.cities={};if($('city').value)S.cities[$('city').value]=true;go('results')}
+function filtered(){
+  var r=L.filter(function(x){
+    if(S.view==='home'){if(S.cat!=='All'&&x.cat!==S.cat)return false;
+      if(S.chips.Today&&!/min|hour/.test(x.age))return false;if(S.chips.Verified&&!x.v)return false;return true}
+    if(S.q&&(x.t+' '+x.cat).toLowerCase().indexOf(S.q.toLowerCase())<0)return false;
+    if(S.min&&x.p<+S.min)return false;if(S.max&&x.p>+S.max)return false;
+    var cs=Object.keys(S.cities).filter(function(k){return S.cities[k]});if(cs.length&&cs.indexOf(x.c)<0)return false;
+    if(S.cond&&x.cond!==S.cond)return false;if(S.vo&&!x.v)return false;return true});
+  if(S.sort==='lo')r.sort(function(a,b){return a.p-b.p});if(S.sort==='hi')r.sort(function(a,b){return b.p-a.p});return r}
+function home(){
+  var r=filtered();
+  return '<div class="cats" role="tablist">'+CATS.map(function(c){return '<button class="cat '+(S.cat===c[0]?'on':'')+'" onclick="S.cat=\''+c[0]+'\';render()"><i>'+c[1]+'</i>'+c[0]+'</button>'}).join('')+'</div>'
+  +'<div class="chips">'+['Today','Verified'].map(function(c){return '<button class="chip '+(S.chips[c]?'on':'')+'" aria-pressed="'+!!S.chips[c]+'" onclick="S.chips[\''+c+'\']=!S.chips[\''+c+'\'];render()">'+(c==='Verified'?'✓ Verified sellers':c)+'</button>'}).join('')+'</div>'
+  +'<h2 style="margin:6px 0 12px">Fresh listings <span class="meta">('+r.length+')</span></h2>'
+  +(r.length?'<div class="grid">'+r.map(function(x){return card(x)}).join('')+'</div>':'<div class="empty">No listings match. <button class="btn" onclick="S.chips={};S.cat=\'All\';render()">Clear filters</button></div>');
+}
+function results(){
+  var r=filtered();var active=[];
+  if(S.min||S.max)active.push(['Price '+(S.min||0)+'–'+(S.max||'any'),"S.min='';S.max=''"]);
+  Object.keys(S.cities).filter(function(k){return S.cities[k]}).forEach(function(c){active.push([c,"delete S.cities['"+c+"']"])});
+  if(S.cond)active.push([S.cond,"S.cond=''"]);if(S.vo)active.push(['Verified only','S.vo=false']);
+  var cities=['Riyadh','Jeddah','Dammam','Makkah'];
+  return '<div class="lay"><aside class="box" aria-label="Filters"><div style="display:flex;justify-content:space-between"><b>Filters</b><button class="chip" style="min-height:32px" onclick="S.min=S.max=\'\';S.cities={};S.cond=\'\';S.vo=false;render()">Clear all</button></div>'
+  +'<label for="mn">Price (SAR)</label><div class="row"><input id="mn" class="in" type="number" inputmode="numeric" placeholder="Min" value="'+S.min+'" onchange="S.min=this.value;render()" style="flex:1;min-width:0"><input class="in" type="number" inputmode="numeric" placeholder="Max" value="'+S.max+'" onchange="S.max=this.value;render()" style="flex:1;min-width:0"></div>'
+  +'<label>City</label>'+cities.map(function(c){return '<div><label style="font-weight:500;margin:4px 0"><input type="checkbox" '+(S.cities[c]?'checked':'')+' onchange="S.cities[\''+c+'\']=this.checked;render()"> '+c+'</label></div>'}).join('')
+  +'<label>Condition</label>'+['','New','Used'].map(function(c){return '<div><label style="font-weight:500;margin:4px 0"><input type="radio" name="cd" '+(S.cond===c?'checked':'')+' onchange="S.cond=\''+c+'\';render()"> '+(c||'Any')+'</label></div>'}).join('')
+  +'<label style="margin-top:14px"><input type="checkbox" '+(S.vo?'checked':'')+' onchange="S.vo=this.checked;render()"> ✓ Verified sellers only</label></aside>'
+  +'<section><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">'+r.length+' result'+(r.length===1?'':'s')+(S.q?' for “'+esc(S.q)+'”':'')+'</h2><select class="in" style="width:auto" aria-label="Sort" onchange="S.sort=this.value;render()"><option value="new">Newest</option><option value="lo" '+(S.sort==='lo'?'selected':'')+'>Price: low to high</option><option value="hi" '+(S.sort==='hi'?'selected':'')+'>Price: high to low</option></select></div>'
+  +'<div class="chips" style="margin-top:12px">'+active.map(function(a){return '<button class="chip on" onclick="'+a[1]+';render()" aria-label="Remove filter '+a[0]+'">'+a[0]+' ✕</button>'}).join('')+'</div>'
+  +(r.length?r.map(function(x){return card(x,1)}).join(''):'<div class="empty">No results. Try removing a filter.<br><br><button class="btn p" onclick="S.min=S.max=\'\';S.cities={};S.cond=\'\';S.vo=false;S.q=\'\';render()">Clear all filters</button></div>')+'</section></div>';
+}
+function detail(){
+  var x=L.filter(function(l){return l.id===S.cur})[0];
+  return '<div class="crumb"><a href="#" onclick="go(\'home\');return false" style="color:inherit">Home</a> › '+x.cat+' › '+esc(x.t)+'</div><div class="two"><div><div class="gal" role="img" aria-label="Photo of '+esc(x.t)+'">'+x.e+'</div>'
+  +'<div class="box" style="margin-top:14px"><h3 style="margin-top:0">Key details</h3><div class="spec"><div><small>Category</small><b>'+x.cat+'</b></div><div><small>City</small><b>'+x.c+'</b></div><div><small>Condition</small><b>'+x.cond+'</b></div><div><small>Details</small><b>'+esc(x.m)+'</b></div><div><small>Posted</small><b>'+x.age+'</b></div></div></div></div>'
+  +'<div><div class="box"><div class="price" style="font-size:32px">'+fmt(x.p)+'</div><h2 style="margin:6px 0">'+esc(x.t)+'</h2><div class="meta">📍 '+x.c+' · Posted '+x.age+'</div><div style="margin:10px 0">'+(x.v?'<span class="tag">✓ Verified seller</span>':'')+'<span class="tag" style="background:#FFF3D6;color:#7A4F00">Price in range</span></div><button class="btn p" style="width:100%" onclick="toast(\'Calling seller… (simulated)\')">📞 Call seller</button></div>'
+  +'<div class="box"><b>Ahmed K.</b><div class="meta">Member since 2021 · 48 listings · ★ 4.8</div><div class="row" style="margin-top:10px"><button class="btn" onclick="toast(\'Opening WhatsApp… (simulated)\')">WhatsApp</button><button class="btn" onclick="toast(\'Chat opened (simulated)\')">Chat in Haraj</button></div></div>'
+  +'<div class="box safe"><h4>Stay safe</h4><div>• Meet in a public place and inspect first<br>• Never pay a deposit before seeing the item<br>• <a href="#" onclick="toast(\'Report sent – thank you. We will review this listing.\');return false" style="color:var(--wt);font-weight:700">Report this listing</a></div></div>'
+  +'<button class="btn" style="width:100%" onclick="go(S.q||S.min||S.max?\'results\':\'home\')">← Back to results</button></div></div>';
+}
+function post(){
+  var p=S.post,d=p.d,names=['Category','Details','Photos','Review'];
+  var steps='<div class="steps" aria-label="Progress">'+names.map(function(n,i){var k=i+1;return '<div class="st '+(k<p.step?'done':'')+(k===p.step?' on':'')+'"><span>'+(k<p.step?'✓':k)+'</span>'+n+'</div>'}).join('')+'</div>';
+  var q=(d.title?25:0)+(d.price?25:0)+(d.desc?15:0)+(d.photos>=5?25:d.photos*5)+(d.km?10:0);q=Math.min(q,100);
+  var body='';
+  if(p.step===1)body='<h2>Choose a category</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">'+CATS.slice(1).map(function(c){return '<button class="card" style="padding:18px;text-align:center;'+(d.cat===c[0]?'outline:3px solid var(--g)':'')+'" onclick="S.post.d.cat=\''+c[0]+'\';render()"><div style="font-size:36px">'+c[1]+'</div><b>'+c[0]+'</b></button>'}).join('')+'</div><div class="hint" id="e1"></div>';
+  if(p.step===2)body='<h2>Tell buyers about your item</h2><div class="hint">Fields marked * are required. Your draft is saved automatically.</div><label for="t">Title *</label><input id="t" class="in '+(d.title.length>=8?'ok':'')+'" maxlength="70" value="'+esc(d.title)+'" oninput="S.post.d.title=this.value;live()"><div class="hint"><span id="tc">'+d.title.length+'</span> / 70 characters</div>'
+    +'<label for="pr">Price (SAR) *</label><input id="pr" class="in '+(+d.price>0?'ok':'')+'" type="number" inputmode="numeric" value="'+d.price+'" oninput="S.post.d.price=this.value;live()"><div class="hint">Tip: similar items sell for 2,000 – 60,000 SAR</div>'
+    +'<label for="km">Year / mileage</label><input id="km" class="in" value="'+esc(d.km)+'" oninput="S.post.d.km=this.value;live()" placeholder="e.g. 2019 · 62,000 km">'
+    +'<label for="ds">Description</label><textarea id="ds" class="in" rows="4" oninput="S.post.d.desc=this.value;live()">'+esc(d.desc)+'</textarea><div class="hint">Tip: mention condition, service history and reason for selling.</div><div class="hint err" id="e2"></div>';
+  if(p.step===3)body='<h2>Add photos</h2><div class="hint">Listings with 5+ photos get more replies.</div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin:12px 0">'+Array.from({length:p.d.photos},function(_,i){return '<div class="card" style="height:90px;display:grid;place-items:center;font-size:30px">🖼️</div>'}).join('')+'</div><button class="btn" onclick="S.post.d.photos=Math.min(8,S.post.d.photos+1);render()">+ Add photo (simulated)</button> <span class="meta">'+d.photos+' / 8</span>';
+  if(p.step===4)body='<h2>Review and publish</h2><div class="box"><span class="tag">'+d.cat+'</span><div class="price">'+fmt(d.price||0)+'</div><b>'+esc(d.title)+'</b><div class="meta">'+esc(d.km)+'</div><p>'+esc(d.desc)+'</p><div class="meta">'+d.photos+' photo(s)</div></div><div class="box" style="background:var(--gl)"><b style="color:var(--g)">Free listing · Visible for 30 days</b><div>You can edit or delete it anytime from My Ads.</div></div>';
+  return steps+'<div class="two" style="grid-template-columns:1.5fr 1fr"><div class="box">'+body
+   +'<div class="row" style="margin-top:18px"><button class="btn" '+(p.step===1?'disabled style="opacity:.4"':'')+' onclick="S.post.step--;render()">‹ Back</button><button class="btn" onclick="toast(\'Draft saved\')">Save draft</button><button class="btn p" onclick="next()">'+(p.step===4?'Publish':'Next ›')+'</button></div></div>'
+   +'<div><div class="box"><b>Live preview</b><div class="card" style="margin-top:10px;cursor:default"><div class="im">'+(d.cat?(CATS.filter(function(c){return c[0]===d.cat})[0]||['','🖼️'])[1]:'🖼️')+'</div><div class="bd"><div class="price" id="pp">'+fmt(d.price||0)+'</div><b id="pt">'+esc(d.title||'Your title')+'</b></div></div></div>'
+   +'<div class="box"><b>Listing quality <span id="qv">'+q+'%</span></b><div class="bar" style="margin:8px 0"><div id="qb" style="width:'+q+'%"></div></div><div class="meta">Add a title, price, description and 5 photos to reach 100%.</div></div></div></div>';
+}
+function live(){
+  var d=S.post.d;var q=Math.min((d.title?25:0)+(d.price?25:0)+(d.desc?15:0)+(d.photos>=5?25:d.photos*5)+(d.km?10:0),100);
+  if($('pp'))$('pp').textContent=fmt(d.price||0);if($('pt'))$('pt').textContent=d.title||'Your title';if($('tc'))$('tc').textContent=d.title.length;
+  $('qv').textContent=q+'%';$('qb').style.width=q+'%';
+  if($('t'))$('t').className='in '+(d.title.length>=8?'ok':'');if($('pr'))$('pr').className='in '+(+d.price>0?'ok':'');
+}
+function next(){
+  var p=S.post,d=p.d;
+  if(p.step===1&&!d.cat){$('e1').innerHTML='<span class="err">Please choose a category to continue.</span>';return}
+  if(p.step===2){var m=[];if(d.title.length<8)m.push('title (at least 8 characters)');if(!(+d.price>0))m.push('price');if(m.length){$('e2').textContent='Please complete: '+m.join(' and ')+'.';return}}
+  if(p.step===4){S.cur=1;toast('✓ Demo ad added to this session only.');L.unshift({id:100+L.length,t:d.title,p:+d.price,c:'Riyadh',cat:d.cat,e:(CATS.filter(function(c){return c[0]===d.cat})[0]||['','🖼️'])[1],v:0,m:d.km||'New listing',age:'Just now',cond:'Used'});S.view='home';S.cat='All';render();window.scrollTo(0,0);return}
+  p.step++;render();window.scrollTo(0,0);
+}
+function render(){
+  var v=S.view||'home';S.view=v;
+  $('app').innerHTML=v==='home'?home():v==='results'?results():v==='detail'?detail():post();
+}
+render();
+</script>
+</body>
+</html>
